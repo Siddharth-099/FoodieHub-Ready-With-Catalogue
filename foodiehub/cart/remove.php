@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/../includes/functions.php';if($_SERVER['REQUEST_METHOD']==='POST'&&verify_csrf()){$id=(int)($_POST['product_id']??0);unset($_SESSION['cart'][$id]);flash('success','Item removed from cart.');}redirect(app_url('cart/index.php'));

@@ -1,0 +1,1 @@
+To populate the website with demo content, execute database/seed-demo-data.sql in MySQL Workbench after selecting the foodiehub schema. This creates 18 categories, 15 restaurants and 180 products (10 per category), plus sample coupons. Then refresh the homepage.

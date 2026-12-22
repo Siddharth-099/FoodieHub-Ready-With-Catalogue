@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/../includes/functions.php';if($_SERVER['REQUEST_METHOD']==='POST'&&verify_csrf()){foreach(($_POST['qty']??[]) as $id=>$qty){$id=(int)$id;$qty=(int)$qty;if($qty<=0)unset($_SESSION['cart'][$id]);elseif(isset($_SESSION['cart'][$id]))$_SESSION['cart'][$id]=min(20,$qty);}}redirect(app_url('cart/index.php'));

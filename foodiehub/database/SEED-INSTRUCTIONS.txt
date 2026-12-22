@@ -1,0 +1,10 @@
+FOODIEHUB DEMO CATALOGUE
+
+1. Keep your existing database and project backup.
+2. Open MySQL Workbench and connect to your foodiehub database.
+3. Open database/seed-demo-data.sql and execute the entire script.
+4. Refresh the website with Ctrl+F5.
+
+The script adds 18 categories, 15 restaurants (including Pizza Palace), 180 menu products (10 per category), and 3 sample coupons. It is safe to re-run: it checks existing names before inserting products and restaurants.
+
+Product/category/restaurant photos use Unsplash image URLs, so an internet connection is required for those images to load. The Admin Add/Edit forms still allow you to upload your own JPG, PNG or WEBP images. Seed restaurants are sample/demo businesses and are not represented as verified real businesses.
