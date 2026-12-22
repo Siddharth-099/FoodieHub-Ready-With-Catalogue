@@ -1,4 +1,3 @@
-
 <?php
 
 $pageTitle = "Order Management";
@@ -152,7 +151,6 @@ if ($search !== '') {
     $params[':name_search'] = "%$search%";
     $params[':email_search'] = "%$search%";
     $params[':phone_search'] = "%$search%";
-
 }
 
 // Order status filter
@@ -162,7 +160,6 @@ if ($status !== '' && in_array($status, $statuses, true)) {
     $sql .= " AND o.order_status = :status";
 
     $params[':status'] = $status;
-
 }
 
 // Payment status filter
@@ -193,7 +190,6 @@ if (in_array($paymentFilter, ['pending', 'success', 'failed'], true)) {
     ";
 
     $params[':payment_status'] = $paymentFilter;
-
 }
 
 $sql .= " ORDER BY o.order_id DESC";
@@ -209,408 +205,406 @@ $totalOrders = count($orders);
 ?>
 
 <style>
-
-/* =====================================
+    /* =====================================
    ORDER MANAGEMENT DESIGN
 ===================================== */
 
-.order-page {
-    width: 100%;
-}
-
-.order-page .dashboard-heading {
-    margin-bottom: 28px;
-}
-
-.order-page .dashboard-heading h2 {
-    font-size: 30px;
-    font-weight: 750;
-    color: #202436;
-    margin-bottom: 7px;
-}
-
-.order-page .dashboard-heading p {
-    color: #858b99;
-    margin: 0;
-    font-size: 15px;
-}
-
-/* Statistics */
-
-.order-stats {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 18px;
-    margin-bottom: 28px;
-}
-
-.order-stat-card {
-    background: #fff;
-    border-radius: 14px;
-    padding: 22px 18px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    box-shadow: 0 4px 20px rgba(0,0,0,.035);
-    border: 1px solid #f0f0f0;
-    transition: .25s;
-}
-
-.order-stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(0,0,0,.07);
-}
-
-.order-stat-icon {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    border-radius: 12px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 19px;
-}
-
-.stat-total .order-stat-icon {
-    background: #e9efff;
-    color: #4263eb;
-}
-
-.stat-pending .order-stat-icon {
-    background: #fff4d8;
-    color: #e6a000;
-}
-
-.stat-preparing .order-stat-icon {
-    background: #e4f5ff;
-    color: #1696d2;
-}
-
-.stat-delivered .order-stat-icon {
-    background: #e4f8ec;
-    color: #159957;
-}
-
-.stat-cancelled .order-stat-icon {
-    background: #ffe9e9;
-    color: #e74c3c;
-}
-
-.order-stat-info h3 {
-    font-size: 25px;
-    font-weight: 750;
-    color: #252a3b;
-    margin: 0 0 4px;
-}
-
-.order-stat-info p {
-    font-size: 12px;
-    color: #8b909c;
-    margin: 0;
-    font-weight: 600;
-}
-
-/* Main card */
-
-.order-main-card {
-    background: #fff;
-    border-radius: 16px;
-    padding: 25px;
-    box-shadow: 0 4px 25px rgba(0,0,0,.035);
-    border: 1px solid #f0f0f0;
-}
-
-.order-card-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin-bottom: 22px;
-}
-
-.order-card-heading h4 {
-    font-size: 20px;
-    font-weight: 750;
-    margin-bottom: 5px;
-    color: #252a3b;
-}
-
-.order-card-heading p {
-    margin: 0;
-    font-size: 13px;
-    color: #858b99;
-}
-
-/* Filters */
-
-.order-filter-form {
-    display: grid;
-    grid-template-columns: minmax(180px, 1.5fr) minmax(140px, 1fr) minmax(140px, 1fr) auto auto;
-    gap: 10px;
-    margin-bottom: 25px;
-}
-
-.order-filter-form .form-control,
-.order-filter-form .form-select {
-    height: 45px;
-    border-radius: 8px;
-    font-size: 13px;
-    border: 1px solid #e5e7eb;
-}
-
-.order-filter-form .form-control:focus,
-.order-filter-form .form-select:focus {
-    border-color: #ff624d;
-    box-shadow: 0 0 0 3px rgba(255,98,77,.1);
-}
-
-.order-search-btn {
-    background: #20242d;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    padding: 0 19px;
-}
-
-.order-search-btn:hover {
-    background: #ff6048;
-    color: #fff;
-}
-
-.order-reset-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 15px;
-    height: 45px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    text-decoration: none;
-    color: #555;
-    font-size: 13px;
-}
-
-/* Table */
-
-.order-table {
-    min-width: 1050px;
-}
-
-.order-table thead th {
-    background: #f8f9fc;
-    color: #858b99;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    font-weight: 750;
-    padding: 17px 13px;
-    border-bottom: 1px solid #eee;
-    white-space: nowrap;
-}
-
-.order-table tbody td {
-    padding: 17px 13px;
-    border-bottom: 1px solid #f0f1f4;
-    vertical-align: middle;
-    font-size: 13px;
-    color: #555d6d;
-}
-
-.order-table tbody tr:hover {
-    background: #fafbff;
-}
-
-.order-id {
-    font-weight: 750;
-    color: #30374a;
-    font-size: 14px;
-}
-
-.customer-name {
-    color: #252a3b;
-    font-weight: 700;
-    display: block;
-    margin-bottom: 4px;
-}
-
-.customer-email {
-    font-size: 11px;
-    color: #969ba7;
-}
-
-.item-count {
-    background: #f0f3ff;
-    color: #5268c8;
-    padding: 6px 11px;
-    border-radius: 7px;
-    font-weight: 700;
-}
-
-.order-amount {
-    font-size: 14px;
-    color: #252a3b;
-    font-weight: 750;
-}
-
-/* Status badges */
-
-.order-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 10px;
-    border-radius: 30px;
-    font-size: 10px;
-    font-weight: 750;
-    white-space: nowrap;
-}
-
-.status-pending {
-    background: #fff2cc;
-    color: #ad7900;
-}
-
-.status-confirmed {
-    background: #e8edff;
-    color: #4962cb;
-}
-
-.status-preparing {
-    background: #e3f5ff;
-    color: #1688bd;
-}
-
-.status-out_for_delivery {
-    background: #f0e9ff;
-    color: #8051c7;
-}
-
-.status-delivered {
-    background: #e1f7e9;
-    color: #18864d;
-}
-
-.status-cancelled {
-    background: #ffe6e6;
-    color: #d63d3d;
-}
-
-.payment-success {
-    background: #e1f7e9;
-    color: #18864d;
-}
-
-.payment-pending {
-    background: #fff2cc;
-    color: #ad7900;
-}
-
-.payment-failed {
-    background: #ffe6e6;
-    color: #d63d3d;
-}
-
-.payment-none {
-    background: #eeeeee;
-    color: #777;
-}
-
-/* Action buttons */
-
-.order-actions {
-    display: flex;
-    gap: 6px;
-}
-
-.order-actions .btn {
-    width: 34px;
-    height: 34px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 7px;
-    font-size: 12px;
-}
-
-/* Empty state */
-
-.order-empty {
-    text-align: center;
-    padding: 65px 20px !important;
-}
-
-.order-empty i {
-    font-size: 45px;
-    color: #c8ccd5;
-    margin-bottom: 15px;
-}
-
-.order-empty h5 {
-    font-weight: 750;
-    color: #33394a;
-}
-
-.order-empty p {
-    color: #9298a5;
-    font-size: 13px;
-}
-
-/* Responsive */
-
-@media(max-width:1200px) {
-
-    .order-stats {
-        grid-template-columns: repeat(3, 1fr);
+    .order-page {
+        width: 100%;
     }
 
-    .order-filter-form {
-        grid-template-columns: 1fr 1fr;
-    }
-
-}
-
-@media(max-width:768px) {
-
-    .order-stats {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-    }
-
-    .order-stat-card {
-        padding: 15px 10px;
-        gap: 9px;
-    }
-
-    .order-stat-icon {
-        width: 38px;
-        height: 38px;
-        min-width: 38px;
-        font-size: 15px;
-    }
-
-    .order-stat-info h3 {
-        font-size: 20px;
-    }
-
-    .order-stat-info p {
-        font-size: 10px;
-    }
-
-    .order-filter-form {
-        grid-template-columns: 1fr;
-    }
-
-    .order-main-card {
-        padding: 15px;
+    .order-page .dashboard-heading {
+        margin-bottom: 28px;
     }
 
     .order-page .dashboard-heading h2 {
-        font-size: 23px;
+        font-size: 30px;
+        font-weight: 750;
+        color: #202436;
+        margin-bottom: 7px;
     }
 
-}
+    .order-page .dashboard-heading p {
+        color: #858b99;
+        margin: 0;
+        font-size: 15px;
+    }
 
+    /* Statistics */
+
+    .order-stats {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .order-stat-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 22px 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, .035);
+        border: 1px solid #f0f0f0;
+        transition: .25s;
+    }
+
+    .order-stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, .07);
+    }
+
+    .order-stat-icon {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 19px;
+    }
+
+    .stat-total .order-stat-icon {
+        background: #e9efff;
+        color: #4263eb;
+    }
+
+    .stat-pending .order-stat-icon {
+        background: #fff4d8;
+        color: #e6a000;
+    }
+
+    .stat-preparing .order-stat-icon {
+        background: #e4f5ff;
+        color: #1696d2;
+    }
+
+    .stat-delivered .order-stat-icon {
+        background: #e4f8ec;
+        color: #159957;
+    }
+
+    .stat-cancelled .order-stat-icon {
+        background: #ffe9e9;
+        color: #e74c3c;
+    }
+
+    .order-stat-info h3 {
+        font-size: 25px;
+        font-weight: 750;
+        color: #252a3b;
+        margin: 0 0 4px;
+    }
+
+    .order-stat-info p {
+        font-size: 12px;
+        color: #8b909c;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    /* Main card */
+
+    .order-main-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 4px 25px rgba(0, 0, 0, .035);
+        border: 1px solid #f0f0f0;
+    }
+
+    .order-card-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .order-card-heading h4 {
+        font-size: 20px;
+        font-weight: 750;
+        margin-bottom: 5px;
+        color: #252a3b;
+    }
+
+    .order-card-heading p {
+        margin: 0;
+        font-size: 13px;
+        color: #858b99;
+    }
+
+    /* Filters */
+
+    .order-filter-form {
+        display: grid;
+        grid-template-columns: minmax(180px, 1.5fr) minmax(140px, 1fr) minmax(140px, 1fr) auto auto;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .order-filter-form .form-control,
+    .order-filter-form .form-select {
+        height: 45px;
+        border-radius: 8px;
+        font-size: 13px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .order-filter-form .form-control:focus,
+    .order-filter-form .form-select:focus {
+        border-color: #ff624d;
+        box-shadow: 0 0 0 3px rgba(255, 98, 77, .1);
+    }
+
+    .order-search-btn {
+        background: #20242d;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 0 19px;
+    }
+
+    .order-search-btn:hover {
+        background: #ff6048;
+        color: #fff;
+    }
+
+    .order-reset-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 15px;
+        height: 45px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #555;
+        font-size: 13px;
+    }
+
+    /* Table */
+
+    .order-table {
+        min-width: 1050px;
+    }
+
+    .order-table thead th {
+        background: #f8f9fc;
+        color: #858b99;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        font-weight: 750;
+        padding: 17px 13px;
+        border-bottom: 1px solid #eee;
+        white-space: nowrap;
+    }
+
+    .order-table tbody td {
+        padding: 17px 13px;
+        border-bottom: 1px solid #f0f1f4;
+        vertical-align: middle;
+        font-size: 13px;
+        color: #555d6d;
+    }
+
+    .order-table tbody tr:hover {
+        background: #fafbff;
+    }
+
+    .order-id {
+        font-weight: 750;
+        color: #30374a;
+        font-size: 14px;
+    }
+
+    .customer-name {
+        color: #252a3b;
+        font-weight: 700;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .customer-email {
+        font-size: 11px;
+        color: #969ba7;
+    }
+
+    .item-count {
+        background: #f0f3ff;
+        color: #5268c8;
+        padding: 6px 11px;
+        border-radius: 7px;
+        font-weight: 700;
+    }
+
+    .order-amount {
+        font-size: 14px;
+        color: #252a3b;
+        font-weight: 750;
+    }
+
+    /* Status badges */
+
+    .order-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background: #fff2cc;
+        color: #ad7900;
+    }
+
+    .status-confirmed {
+        background: #e8edff;
+        color: #4962cb;
+    }
+
+    .status-preparing {
+        background: #e3f5ff;
+        color: #1688bd;
+    }
+
+    .status-out_for_delivery {
+        background: #f0e9ff;
+        color: #8051c7;
+    }
+
+    .status-delivered {
+        background: #e1f7e9;
+        color: #18864d;
+    }
+
+    .status-cancelled {
+        background: #ffe6e6;
+        color: #d63d3d;
+    }
+
+    .payment-success {
+        background: #e1f7e9;
+        color: #18864d;
+    }
+
+    .payment-pending {
+        background: #fff2cc;
+        color: #ad7900;
+    }
+
+    .payment-failed {
+        background: #ffe6e6;
+        color: #d63d3d;
+    }
+
+    .payment-none {
+        background: #eeeeee;
+        color: #777;
+    }
+
+    /* Action buttons */
+
+    .order-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .order-actions .btn {
+        width: 34px;
+        height: 34px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 7px;
+        font-size: 12px;
+    }
+
+    /* Empty state */
+
+    .order-empty {
+        text-align: center;
+        padding: 65px 20px !important;
+    }
+
+    .order-empty i {
+        font-size: 45px;
+        color: #c8ccd5;
+        margin-bottom: 15px;
+    }
+
+    .order-empty h5 {
+        font-weight: 750;
+        color: #33394a;
+    }
+
+    .order-empty p {
+        color: #9298a5;
+        font-size: 13px;
+    }
+
+    /* Responsive */
+
+    @media(max-width:1200px) {
+
+        .order-stats {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .order-filter-form {
+            grid-template-columns: 1fr 1fr;
+        }
+
+    }
+
+    @media(max-width:768px) {
+
+        .order-stats {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .order-stat-card {
+            padding: 15px 10px;
+            gap: 9px;
+        }
+
+        .order-stat-icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            font-size: 15px;
+        }
+
+        .order-stat-info h3 {
+            font-size: 20px;
+        }
+
+        .order-stat-info p {
+            font-size: 10px;
+        }
+
+        .order-filter-form {
+            grid-template-columns: 1fr;
+        }
+
+        .order-main-card {
+            padding: 15px;
+        }
+
+        .order-page .dashboard-heading h2 {
+            font-size: 23px;
+        }
+
+    }
 </style>
 
 
@@ -762,8 +756,7 @@ $totalOrders = count($orders);
                 name="search"
                 class="form-control"
                 placeholder="Search ID, customer, email..."
-                value="<?= clean($search); ?>"
-            >
+                value="<?= clean($search); ?>">
 
 
             <select name="status" class="form-select">
@@ -774,8 +767,7 @@ $totalOrders = count($orders);
 
                     <option
                         value="<?= clean($itemStatus); ?>"
-                        <?= $status === $itemStatus ? 'selected' : ''; ?>
-                    >
+                        <?= $status === $itemStatus ? 'selected' : ''; ?>>
 
                         <?= clean(ucwords(str_replace('_', ' ', $itemStatus))); ?>
 
@@ -792,22 +784,19 @@ $totalOrders = count($orders);
 
                 <option
                     value="success"
-                    <?= $paymentFilter === 'success' ? 'selected' : ''; ?>
-                >
+                    <?= $paymentFilter === 'success' ? 'selected' : ''; ?>>
                     Success
                 </option>
 
                 <option
                     value="pending"
-                    <?= $paymentFilter === 'pending' ? 'selected' : ''; ?>
-                >
+                    <?= $paymentFilter === 'pending' ? 'selected' : ''; ?>>
                     Pending
                 </option>
 
                 <option
                     value="failed"
-                    <?= $paymentFilter === 'failed' ? 'selected' : ''; ?>
-                >
+                    <?= $paymentFilter === 'failed' ? 'selected' : ''; ?>>
                     Failed
                 </option>
 
@@ -880,8 +869,7 @@ $totalOrders = count($orders);
 
                                 <a
                                     href="index.php"
-                                    class="btn btn-dark btn-sm mt-2"
-                                >
+                                    class="btn btn-dark btn-sm mt-2">
                                     View All Orders
                                 </a>
 
@@ -962,9 +950,9 @@ $totalOrders = count($orders);
                                     <span class="order-amount">
 
                                         ₹<?= number_format(
-                                            (float)$order['final_amount'],
-                                            2
-                                        ); ?>
+                                                (float)$order['final_amount'],
+                                                2
+                                            ); ?>
 
                                     </span>
 
@@ -1063,8 +1051,7 @@ $totalOrders = count($orders);
                                         <a
                                             href="details.php?id=<?= (int)$order['order_id']; ?>"
                                             class="btn btn-info text-white"
-                                            title="View Order Details"
-                                        >
+                                            title="View Order Details">
 
                                             <i class="fa-solid fa-eye"></i>
 
@@ -1074,8 +1061,7 @@ $totalOrders = count($orders);
                                         <a
                                             href="update-status.php?id=<?= (int)$order['order_id']; ?>"
                                             class="btn btn-primary"
-                                            title="Update Order Status"
-                                        >
+                                            title="Update Order Status">
 
                                             <i class="fa-solid fa-pen"></i>
 

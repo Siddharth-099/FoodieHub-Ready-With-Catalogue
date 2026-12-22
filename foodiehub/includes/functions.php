@@ -234,5 +234,3 @@ function flash(
 
     return $value;
 }
-
-?>
